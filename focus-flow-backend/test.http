@@ -1,0 +1,71 @@
+@baseUrl = http://localhost:5001/api
+
+
+### 1. Register a Cloud User Account
+POST {{baseUrl}}/auth/register
+
+Content-Type: application/json
+
+
+{
+"email": "student.focus@student.cm",
+
+"password": "StrongPassword99"
+}
+
+
+
+
+
+
+### 2. Login as Cloud User (Save Token)
+
+# @name cloudLogin
+POST {{baseUrl}}/auth/login
+
+Content-Type: application/json
+
+
+{
+"email": "student.focus@student.cm",
+
+"password": "StrongPassword99"
+}
+
+
+### 3. SECURITY TEST: Unauthenticated Cloud Backup Upload (Expected: 401 Unauthorized - Verifies local offline users remain unconstrained)
+POST {{baseUrl}}/backups
+
+Content-Type: application/json
+
+
+{
+"backup_title": "unauthorized-backup",
+
+"data_payload": "{\"timers\": 5}"
+}
+
+
+### 4. AUTHORIZATION TEST: Authenticated Cloud Backup Upload (Expected: 201 Created)
+
+POST {{baseUrl}}/backups
+Authorization: Bearer {{cloudLogin.response.body.token}}
+
+Content-Type: application/json
+
+
+{
+"backup_title": "semester-schedule-backup",
+
+"data_payload": "{\"timers\": 15, \"habits\": 4}"
+}
+
+
+
+
+
+
+### 5. FUNCTIONAL TEST: Get Cloud Backups for Authenticated User
+GET {{baseUrl}}/backups
+
+Authorization: Bearer {{cloudLogin.response.body.token}}
